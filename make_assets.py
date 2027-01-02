@@ -20,16 +20,15 @@ def encode(job):
     f, local, dests = job
     if f not in _banks:
         _banks[f] = rbb.RBB(os.path.join(W, 'ps2iso', 'VOICE', f'VOICE{f:X}.RBB'))
-    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'vag', '-i', '-', '-af',
-                          'aresample=44100:resampler=soxr:precision=28', '-f', 's16le', '-'],
+    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'vag', '-i', '-', '-f', 's16le', '-'],
                          input=rbb.to_vag(_banks[f].raw(local)), capture_output=True, check=True).stdout
     a = np.frombuffer(pcm, np.int16).astype(np.float64)
     pk = np.abs(a).max() or 1
     a = np.clip(np.round(a * (PEAK * 32767 / pk)), -32768, 32767).astype('<i2').tobytes()
     first = dests[0]
     os.makedirs(os.path.dirname(first), exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', '44100', '-ac', '1', '-i', '-',
-                    '-c:a', 'libvorbis', '-q:a', '6', '-f', 'ogg', first], input=a, check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', '48000', '-ac', '1', '-i', '-',
+                    '-c:a', 'libvorbis', '-q:a', '10', '-f', 'ogg', first], input=a, check=True)
     data = open(first, 'rb').read()
     for d in dests[1:]:
         os.makedirs(os.path.dirname(d), exist_ok=True)
