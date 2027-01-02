@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 VERSION = "1.0.2"
-SOURCE_SIZE = 786
+SOURCE_SIZE = 904
 
 # Needed for Gnome to work properly
 os.environ['GTK_THEME'] = 'Adwaita:light'
